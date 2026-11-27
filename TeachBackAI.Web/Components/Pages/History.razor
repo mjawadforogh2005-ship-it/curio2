@@ -2,8 +2,15 @@
 @inherits WorkspacePage
 <PageTitle>Session history · TeachBack AI</PageTitle>
 <header><small class="eyebrow">YOUR WORKSPACE</small><h1>Session history</h1><p>Revisit your explanations or continue a teaching session.</p></header>
-<SessionList Items="Sessions" />
+<div class="history-tabs" aria-label="Filter sessions">
+@foreach (var filter in Filters){<a class="@(Selected==filter.Key?"selected":"")" href="@($"/history?show={filter.Key}")">@filter.Label</a>}
+</div>
+@if(Visible.Any()){<SessionList Items="Visible" />}else{<div class="panel"><h2>No sessions in progress</h2><a href="/topics">Choose a topic →</a></div>}
 @code{
+    [SupplyParameterFromQuery(Name="show")] public string? Show {get;set;}
+    private string Selected=>Show is "open" or "finished"?Show:"all";
+    private static readonly (string Key,string Label)[] Filters=[("all","All sessions"),("open","In progress"),("finished","Completed")];
+    private IEnumerable<TeachingSession> Visible=>Sessions.Where(s=>Selected=="all" || (Selected=="finished")==s.CompletedAt.HasValue);
     private List<TeachingSession> Sessions=[];
     protected override async Task OnInitializedAsync()=>Sessions=await Classroom.Sessions(Owner).ToListAsync();
 }

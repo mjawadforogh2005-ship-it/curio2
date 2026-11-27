@@ -1,0 +1,6 @@
+<div class="topic-art @Style" aria-hidden="true"><i class="@($"bi bi-{Icon}")"></i></div>
+@code {
+    [Parameter] public string Subject {get;set;}="";
+    private string Style => Subject switch { "Networking"=>"network-art", "Systems"=>"system-art", _=>"code-art" };
+    private string Icon => Subject switch { "Networking"=>"diagram-3", "Systems"=>"cpu", _=>"braces" };
+}

@@ -1,13 +1,20 @@
 @inherits LayoutComponentBase
+<a class="skip" href="#main-content">Skip to content</a>
 <div class="shell">
 <aside class="rail">
-<a class="brand" href="/"><span class="mark">tb</span> TeachBack <small>AI</small></a>
+<a class="brand" href="/"><span class="mark"><i class="bi bi-book-half"></i></span> TeachBack<span class="ai">AI</span></a>
 <nav aria-label="Workspace">
-<NavLink href="/" Match="NavLinkMatch.All"><b aria-hidden="true">⌂</b> Dashboard</NavLink>
-<NavLink href="/topics"><b aria-hidden="true">▤</b> Topic library</NavLink>
-<NavLink href="/challenge"><b aria-hidden="true">◇</b> Find My Mistake</NavLink>
-<NavLink href="/history"><b aria-hidden="true">◷</b> Session history</NavLink>
-<NavLink href="/settings"><b aria-hidden="true">⚙</b> Settings</NavLink>
+@foreach (var item in Links)
+{
+    <NavLink href="@item.Path" Match="@(item.Path == "/" ? NavLinkMatch.All : NavLinkMatch.Prefix)"><i class="@($"bi bi-{item.Icon}")" aria-hidden="true"></i>@item.Label</NavLink>
+}
 </nav>
-<div class="identity"><span>G</span><div>Guest teacher<small>Personal workspace</small></div></div>
-</aside><main>@Body</main></div>
+<div class="identity"><span><i class="bi bi-person"></i></span><div>Guest teacher<small>Personal workspace</small></div></div>
+</aside>
+<div class="workspace"><div class="topbar"><span><i class="bi bi-grid"></i> Learning workspace</span><a href="/settings"><i class="bi bi-sliders"></i> AI settings</a></div>
+<main id="main-content">@Body</main></div></div>
+@code{
+    private static readonly (string Path,string Label,string Icon)[] Links=[
+        ("/","Dashboard","grid-1x2"),("/topics","Topic library","collection"),("/challenge","Find My Mistake","lightning-charge"),
+        ("/history","Session history","clock-history"),("/settings","Settings","gear")];
+}

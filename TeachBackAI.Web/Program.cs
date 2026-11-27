@@ -24,7 +24,7 @@ builder.Services.AddRateLimiter(o =>
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())
     scope.ServiceProvider.GetRequiredService<ClassroomDb>().Database.Migrate();
-if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/Error");
+app.UseExceptionHandler("/Error");
 app.UseStaticFiles();
 app.UseRouting();
 app.UseRateLimiter();
