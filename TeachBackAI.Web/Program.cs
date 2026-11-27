@@ -14,7 +14,7 @@ builder.Services.AddDataProtection();
 builder.Services.AddDbContext<ClassroomDb>(o => o.UseSqlite(builder.Configuration.GetConnectionString("Classroom") ?? "Data Source=classroom.db"));
 builder.Services.AddScoped<Classroom>();
 builder.Services.AddScoped<Alex>();
-builder.Services.AddSingleton<IGeneration>(sp => Gemini.Create(builder.Configuration, sp.GetRequiredService<ILogger<Gemini>>()));
+builder.Services.AddSingleton<IGeneration>(GenerationProvider.Create);
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = 429;

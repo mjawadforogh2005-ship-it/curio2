@@ -1,6 +1,6 @@
 @page "/room/{Id:guid}"
 @inherits WorkspacePage
-@inject IConfiguration Config
+@inject IGeneration Generation
 <PageTitle>Teaching room · TeachBack AI</PageTitle>
 @if(S is null){<h1>Session unavailable</h1><a href="/history">Return to history</a>}
 else if(S.CompletedAt.HasValue){<h1>Session completed</h1><a href="@($"/results/{Id}")">Open your learning report →</a>}
@@ -23,6 +23,6 @@ else{
     [Parameter] public Guid Id {get;set;}
     private TeachingSession? S;
     private int Turns=>S!.Messages.Count(m=>m.Speaker=="You");
-    private bool Demo=>Config.GetValue<bool>("Gemini:Demo") || string.IsNullOrWhiteSpace(Config["Gemini:ApiKey"]);
+    private bool Demo=>Generation is LocalGeneration;
     protected override async Task OnParametersSetAsync()=>S=await Classroom.Load(Owner,Id);
 }
