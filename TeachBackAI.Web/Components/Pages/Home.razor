@@ -1,7 +1,24 @@
-﻿@page "/"
-
-<PageTitle>Home</PageTitle>
-
-<h1>Hello, world!</h1>
-
-Welcome to your new app.
+@page "/"
+@inherits WorkspacePage
+@inject ClassroomDb Db
+<PageTitle>Dashboard · TeachBack AI</PageTitle>
+<header><small class="eyebrow">YOUR WORKSPACE</small><h1>Welcome back, teacher.</h1></header>
+<section class="hero"><div><span class="eyebrow">TEACHING STUDIO</span><h2>The best way to learn<br />is to teach.</h2><p>Pick a concept and explain it to Alex, your curious virtual student.</p><a href="/topics" class="button light">Start a teaching session →</a></div>
+<div class="notebook"><small>ALEX’S NOTEBOOK</small><p>Why does my laptop need two different addresses?</p><span>✎ &nbsp; Networking</span></div></section>
+<div class="metrics">
+<div><small>Completed sessions</small><strong>@Sessions.Count(s=>s.CompletedAt.HasValue && !IsSeed(s))</strong></div>
+<div><small>Average understanding</small><strong>@Average</strong></div>
+<div><small>Available topics</small><strong>@Topics.Count</strong></div>
+</div>
+<div class="section-title"><h2>Topic library</h2><a href="/topics">View all →</a></div>
+<div class="tiles">@foreach(var t in Topics){<a class="tile" href="@($"/topics#topic-{t.Id}")"><small>@t.Subject</small><h3>@t.Title</h3><p>@t.Description</p></a>}</div>
+<div class="section-title"><h2>Recent sessions</h2><a href="/history">Full history →</a></div>
+<SessionList Items="Sessions.Take(3)" />
+<h2>Learning progress</h2><ProgressPlot Sessions="Sessions" />
+@code {
+    private List<TeachingSession> Sessions=[];
+    private List<Topic> Topics=[];
+    private static bool IsSeed(TeachingSession s)=>s.Version==0 && s.CompletedAt.HasValue;
+    private string Average=>Sessions.Where(s=>s.Report is {Sample:false}).Select(s=>(double?)s.Report!.Total).Average()?.ToString("0.#") ?? "—";
+    protected override async Task OnInitializedAsync(){ Sessions=await Classroom.Sessions(Owner).ToListAsync(); Topics=await Db.Topics.OrderBy(t=>t.Id).ToListAsync(); }
+}

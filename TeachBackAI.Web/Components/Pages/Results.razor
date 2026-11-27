@@ -1,0 +1,23 @@
+@page "/results/{Id:guid}"
+@inherits WorkspacePage
+<PageTitle>Learning report · TeachBack AI</PageTitle>
+@if(S?.Report is not {} r){<h1>Report unavailable</h1><a href="/history">Return to history</a>}
+else{
+<header><small class="eyebrow">LEARNING REPORT · @(r.Sample?"LOCAL SAMPLE":"GEMINI ASSESSMENT")</small><h1>@S.Topic.Title</h1>
+<p>@(r.Sample?"Illustrative scores from a fictional example. Your explanations have not been assessed.":"AI feedback is an estimate and can be incorrect. Check specific claims against your course materials.")</p></header>
+<section class="panel"><small class="eyebrow">@(r.Sample?"ILLUSTRATIVE SCORE":"ESTIMATED UNDERSTANDING")</small><div class="score">@r.Total<small>/100</small></div>
+@foreach(var (label,score,max) in new[]{("Technical accuracy",r.Accuracy,30),("Conceptual understanding",r.Understanding,25),("Explanation clarity",r.Clarity,15),("Use of examples",r.Examples,15),("Misconception correction",r.Correction,15)}){
+<div class="rubric"><span>@label</span><progress value="@score" max="@max"></progress><strong>@score / @max</strong></div>
+}</section>
+<div class="feedback">@foreach(var (label,body) in new[]{("What Alex learned",r.Summary),("Strengths",r.Strengths),("Mistakes",r.Mistakes),("Concepts to revisit",r.Improve),("Corrected misconceptions",r.Corrected),("Next learning activity",r.Next)}){
+<section class="tile"><h3>@label</h3><p>@body</p></section>
+}</div>
+<details class="panel"><summary>Read the session transcript</summary>@foreach(var m in S.Messages.OrderBy(m=>m.Id)){<p><b>@m.Speaker · @m.Source</b><br />@m.Content</p>}</details>
+<h2>Learning progress</h2><ProgressPlot Sessions="Sessions" /><a href="/history">View session history →</a>
+}
+@code{
+    [Parameter] public Guid Id {get;set;}
+    private TeachingSession? S;
+    private List<TeachingSession> Sessions=[];
+    protected override async Task OnParametersSetAsync(){S=await Classroom.Load(Owner,Id);Sessions=await Classroom.Sessions(Owner).ToListAsync();}
+}

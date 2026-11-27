@@ -1,0 +1,7 @@
+@page "/settings"
+@inject IConfiguration Config
+<PageTitle>Settings · TeachBack AI</PageTitle>
+<header><small class="eyebrow">YOUR WORKSPACE</small><h1>AI and privacy settings</h1></header>
+<section class="panel"><h2>Classroom mode</h2><strong>@(Local?"Local demo":"Gemini enabled")</strong><p>@(Local?"Alex uses reviewed question cards. Reports show fictional sample scores.":"Alex uses Google Gemini for follow-ups and feedback. If a request fails, the response is labeled Local demo.")</p><p>Hosts can configure the model and API key on the server. See the repository README for setup.</p></section>
+<section class="panel"><h2>What gets shared</h2><p>Live sessions send the topic and conversation to Google Gemini. Keep personal details out of your explanations. Local demo mode runs without sending messages to Google.</p><p>This browser stores a protected cookie to access your saved sessions. Use a private browser profile on shared computers. Clearing the cookie loses access to these records.</p><p>Use fictional information for demonstrations. Review the data-use terms for your API tier before using live sessions with learners.</p><a href="https://ai.google.dev/gemini-api/terms">Google Gemini API terms ↗</a></section>
+@code {private bool Local=>Config.GetValue<bool>("Gemini:Demo") || string.IsNullOrWhiteSpace(Config["Gemini:ApiKey"]);}

@@ -1,3 +1,13 @@
-﻿@inherits LayoutComponentBase
-
-@Body
+@inherits LayoutComponentBase
+<div class="shell">
+<aside class="rail">
+<a class="brand" href="/"><span class="mark">tb</span> TeachBack <small>AI</small></a>
+<nav aria-label="Workspace">
+<NavLink href="/" Match="NavLinkMatch.All"><b aria-hidden="true">⌂</b> Dashboard</NavLink>
+<NavLink href="/topics"><b aria-hidden="true">▤</b> Topic library</NavLink>
+<NavLink href="/challenge"><b aria-hidden="true">◇</b> Find My Mistake</NavLink>
+<NavLink href="/history"><b aria-hidden="true">◷</b> Session history</NavLink>
+<NavLink href="/settings"><b aria-hidden="true">⚙</b> Settings</NavLink>
+</nav>
+<div class="identity"><span>G</span><div>Guest teacher<small>Personal workspace</small></div></div>
+</aside><main>@Body</main></div>

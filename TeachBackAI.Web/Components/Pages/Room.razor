@@ -1,0 +1,28 @@
+@page "/room/{Id:guid}"
+@inherits WorkspacePage
+@inject IConfiguration Config
+<PageTitle>Teaching room · TeachBack AI</PageTitle>
+@if(S is null){<h1>Session unavailable</h1><a href="/history">Return to history</a>}
+else if(S.CompletedAt.HasValue){<h1>Session completed</h1><a href="@($"/results/{Id}")">Open your learning report →</a>}
+else{
+<header><small class="eyebrow">@(S.MisconceptionId.HasValue?"FIND MY MISTAKE":"TEACHING ROOM")</small><h1>@S.Topic.Title</h1><p>@S.Topic.Objectives</p></header>
+<section class="conversation">
+<div class="chat-top"><span class="avatar" aria-hidden="true">🧑‍🎓</span><div><strong>Alex</strong><small>Virtual CS student · @(Demo?"Local demo":"Gemini enabled")</small></div><span class="count">@Turns / @Classroom.MaxTurns turns</span></div>
+@foreach(var m in S.Messages.OrderBy(m=>m.Id)){
+<div class="bubble @(m.Speaker=="You"?"teacher":"")"><small>@m.Speaker · @m.Source</small><p>@m.Content</p></div>
+}
+<div id="latest"></div>
+@if(Turns<Classroom.MaxTurns){
+<form class="composer" method="post" action="/classroom/send"><SessionFields Session="S" /><label for="explanation">Your explanation</label><textarea id="explanation" name="explanation" required maxlength="2000" rows="3" placeholder="Explain it to Alex in your own words…"></textarea><button>Send explanation ↑</button></form>
+}
+<div class="actions">
+@if(!S.MisconceptionId.HasValue && Turns<Classroom.MaxTurns){<form method="post" action="/classroom/challenge"><SessionFields Session="S" /><button class="outline">Find My Mistake</button></form>}
+<form method="post" action="/classroom/finish"><SessionFields Session="S" /><button class="outline" disabled="@(Turns==0)">Finish session →</button></form></div></section>
+}
+@code{
+    [Parameter] public Guid Id {get;set;}
+    private TeachingSession? S;
+    private int Turns=>S!.Messages.Count(m=>m.Speaker=="You");
+    private bool Demo=>Config.GetValue<bool>("Gemini:Demo") || string.IsNullOrWhiteSpace(Config["Gemini:ApiKey"]);
+    protected override async Task OnParametersSetAsync()=>S=await Classroom.Load(Owner,Id);
+}

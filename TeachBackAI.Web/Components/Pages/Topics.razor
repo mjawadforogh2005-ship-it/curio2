@@ -1,0 +1,20 @@
+@page "/topics"
+@page "/challenge"
+@inject NavigationManager Nav
+@inject ClassroomDb Db
+<PageTitle>@Title · TeachBack AI</PageTitle>
+<header><small class="eyebrow">CLASSROOM</small><h1>@Title</h1><p>@(Challenge?"Alex has a mistaken idea. Choose a topic, find the error and explain your correction.":"Choose a concept you want to teach Alex.")</p></header>
+@foreach(var t in TopicsList)
+{
+<section class="topic-detail" id="@($"topic-{t.Id}")"><small class="eyebrow">@t.Subject · @t.Difficulty</small><h2>@t.Title</h2><p>@t.Description</p>
+<details><summary>Learning objectives and preparation</summary><p>@t.Objectives</p><p><strong>Before you start</strong> · @t.ExpectedKnowledge</p><p><strong>Example question</strong> · @t.Opening</p></details>
+<form method="post" action="/classroom/start"><AntiforgeryToken /><input type="hidden" name="topic" value="@t.Id" /><input type="hidden" name="mode" value="@(Challenge?"challenge":"teach")" /><button>@(Challenge?"Start challenge":"Teach this topic") →</button></form>
+</section>
+}
+<p class="muted">In live mode your explanations go to Google Gemini. Use fictional examples and leave out personal details. <a href="/settings">AI and privacy settings</a></p>
+@code{
+    private bool Challenge=>new Uri(Nav.Uri).AbsolutePath=="/challenge";
+    private string Title=>Challenge?"Find My Mistake":"Topic library";
+    private List<Topic> TopicsList=[];
+    protected override async Task OnInitializedAsync()=>TopicsList=await Db.Topics.OrderBy(t=>t.Id).ToListAsync();
+}

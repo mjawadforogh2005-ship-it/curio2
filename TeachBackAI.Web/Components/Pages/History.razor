@@ -1,0 +1,9 @@
+@page "/history"
+@inherits WorkspacePage
+<PageTitle>Session history · TeachBack AI</PageTitle>
+<header><small class="eyebrow">YOUR WORKSPACE</small><h1>Session history</h1><p>Revisit your explanations or continue a teaching session.</p></header>
+<SessionList Items="Sessions" />
+@code{
+    private List<TeachingSession> Sessions=[];
+    protected override async Task OnInitializedAsync()=>Sessions=await Classroom.Sessions(Owner).ToListAsync();
+}

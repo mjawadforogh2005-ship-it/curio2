@@ -1,0 +1,2 @@
+<AntiforgeryToken /><input type="hidden" name="session" value="@Session.Id" /><input type="hidden" name="version" value="@Session.Version" />
+@code { [Parameter,EditorRequired] public TeachingSession Session {get;set;}=null!; }

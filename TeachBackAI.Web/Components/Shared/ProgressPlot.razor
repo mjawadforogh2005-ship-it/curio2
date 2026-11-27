@@ -1,0 +1,9 @@
+@if(Graded.Any())
+{
+<div class="plot"><canvas aria-label="Understanding scores over time" role="img" data-points="@string.Join(",",Graded.Select(s=>s.Report!.Total))" data-labels="@string.Join(",",Graded.Select(s=>s.CompletedAt!.Value.ToString("dd MMM")))"></canvas></div>
+}
+else { <p class="muted">Your score trend starts after your first Gemini-assessed session.</p> }
+@code {
+    [Parameter] public IEnumerable<TeachingSession> Sessions {get;set;}=[];
+    private IEnumerable<TeachingSession> Graded=>Sessions.Where(s=>s.Report is {Sample:false}).OrderBy(s=>s.CompletedAt);
+}
