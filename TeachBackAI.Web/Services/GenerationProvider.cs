@@ -10,6 +10,15 @@ public static class GenerationProvider
         if (config.GetValue<bool>("Gemini:Demo") || string.IsNullOrWhiteSpace(config["Gemini:ApiKey"]))
             return new LocalGeneration();
 
+        if (config["Gemini:Model"]?.Trim() is { Length: > 0 } model)
+        {
+            var http = new HttpClient {
+                BaseAddress = new Uri("https://generativelanguage.googleapis.com/v1beta/"),
+                Timeout = TimeSpan.FromSeconds(60)
+            };
+            return new ConfiguredGemini(http, model, config["Gemini:ApiKey"]!, services.GetRequiredService<ILogger<ConfiguredGemini>>());
+        }
+
         try
         {
             return CreateLive(services, config);
