@@ -1,12 +1,12 @@
 @page "/room/{Id:guid}"
 @inherits WorkspacePage
-<PageTitle>Teaching room · TeachBack AI</PageTitle>
+<PageTitle>Teaching room · Curio</PageTitle>
 @if(S is null){<h1>Session unavailable</h1><a href="/history">Return to history</a>}
 else if(S.CompletedAt.HasValue){<h1>Session completed</h1><a href="@($"/results/{Id}")">Open your learning report →</a>}
 else{
 <header><small class="eyebrow">@(S.MisconceptionId.HasValue?"FIND MY MISTAKE":"TEACHING ROOM")</small><h1>@S.Topic.Title</h1><p>@S.Topic.Objectives</p></header>
 <div class="room-grid"><section class="conversation">
-<div class="chat-top"><span class="avatar" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span><div><strong>Alex</strong><small>Virtual student · @(Offline?"Local short-answer practice":"Gemini teaching session") · @S.Persona · @TeachingOptions.Languages[S.Language]</small></div><span class="count">@Turns / @Limit turns</span></div>
+<div class="chat-top"><span class="avatar" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span><div><strong>Alex</strong><small>Virtual student · @(Offline?"Local short-answer practice":"Gemini teaching session")</small><span class="chip-row"><span class="chip"><i class="bi bi-person-badge" aria-hidden="true"></i> @S.Persona</span><span class="chip"><i class="bi bi-translate" aria-hidden="true"></i> @TeachingOptions.Languages[S.Language]</span></span></div><span class="count">@Turns / @Limit turns</span></div>
 @foreach(var m in S.Messages.OrderBy(m=>m.Id)){
 <div class="bubble @(m.Speaker=="You"?"teacher":"")"><small>@m.Speaker · @m.Source</small><p>@Practice.DisplayMessage(S, m)</p></div>
 }

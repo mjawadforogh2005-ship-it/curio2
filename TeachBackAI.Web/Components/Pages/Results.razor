@@ -1,6 +1,6 @@
 @page "/results/{Id:guid}"
 @inherits WorkspacePage
-<PageTitle>Learning report · TeachBack AI</PageTitle>
+<PageTitle>Learning report · Curio</PageTitle>
 @if(S?.Report is not {} r){<h1>Report unavailable</h1><a href="/history">Return to history</a>}
 else{
 <header><small class="eyebrow">LEARNING REPORT · @(r.Sample?"UNGRADED":r.PracticePercent.HasValue?"LOCAL SHORT-ANSWER PRACTICE":"TEACHING ASSESSMENT")</small><h1>@S.Topic.Title</h1>

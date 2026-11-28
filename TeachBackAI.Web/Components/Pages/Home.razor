@@ -1,9 +1,9 @@
 @page "/"
 @inherits WorkspacePage
 @inject ClassroomDb Db
-<PageTitle>Dashboard · TeachBack AI</PageTitle>
+<PageTitle>Dashboard · Curio</PageTitle>
 <header><small class="eyebrow">DASHBOARD</small><h1>Welcome back, teacher.</h1></header>
-<section class="hero"><div class="hero-copy"><span class="hero-label"><i class="bi bi-mortarboard"></i> Teaching studio</span><h2>The best way to learn<br />is to <em>teach.</em></h2><p>Explain a concept to Alex and discover how well you understand it.</p><a href="/topics" class="button light">Start a teaching session <i class="bi bi-arrow-right"></i></a></div></section>
+<section class="hero"><div class="hero-copy"><span class="hero-label"><i class="bi bi-mortarboard"></i> Teaching studio</span><h2>The best way to learn<br />is to <em>teach.</em></h2><p>Explain a concept to Alex and discover how well you understand it.</p><a href="/topics" class="button light">Start a teaching session <i class="bi bi-arrow-right"></i></a><ul class="chips" aria-label="Curio features"><li><i class="bi bi-people" aria-hidden="true"></i> 3 Alex personas</li><li><i class="bi bi-translate" aria-hidden="true"></i> English · Русский · Қазақша</li><li><i class="bi bi-eye-slash" aria-hidden="true"></i> Hidden misconceptions</li><li><i class="bi bi-lightning-charge" aria-hidden="true"></i> Find My Mistake</li></ul></div><div class="hero-orb" aria-hidden="true"><i class="bi bi-cpu"></i></div></section>
 <div class="metrics">
 <div><i class="metric-icon bi bi-journal-check" aria-hidden="true"></i><small>Completed sessions</small><strong>@Sessions.Count(s=>s.CompletedAt.HasValue && !IsSeed(s))</strong></div>
 <div><i class="metric-icon bi bi-graph-up-arrow" aria-hidden="true"></i><small>Average understanding</small><strong>@Average</strong></div>

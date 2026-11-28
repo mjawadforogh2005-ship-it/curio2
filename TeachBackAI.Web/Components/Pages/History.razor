@@ -1,6 +1,6 @@
 @page "/history"
 @inherits WorkspacePage
-<PageTitle>Session history · TeachBack AI</PageTitle>
+<PageTitle>Session history · Curio</PageTitle>
 <header><small class="eyebrow">YOUR WORKSPACE</small><h1>Session history</h1><p>Revisit your explanations or continue a teaching session.</p></header>
 <div class="history-tabs" aria-label="Filter sessions">
 @foreach (var filter in Filters){<a class="@(Selected==filter.Key?"selected":"")" href="@($"/history?show={filter.Key}")">@filter.Label</a>}

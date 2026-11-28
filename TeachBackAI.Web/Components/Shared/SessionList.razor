@@ -2,7 +2,7 @@
 @foreach(var s in Items)
 {
     <a href="@(s.CompletedAt.HasValue ? $"/results/{s.Id}" : $"/room/{s.Id}")">
-        <span><strong>@s.Topic.Title</strong><small>@s.StartedAt.ToString("dd MMM yyyy") · @(s.MisconceptionId.HasValue?"Find My Mistake":"Teaching session")</small></span>
+        <span><strong>@s.Topic.Title</strong><small>@s.StartedAt.ToString("dd MMM yyyy") · @(s.MisconceptionId.HasValue?"Find My Mistake":"Teaching session")</small><span class="chip-row"><span class="chip">@s.Persona</span><span class="chip">@(s.Language?.ToUpperInvariant() ?? "EN")</span></span></span>
         <span>@(s.Report is null?"Resume":s.Report.Sample?"Ungraded":$"{s.Report.Total}/100{(s.Report.PracticePercent.HasValue?" practice":"")}") →</span>
     </a>
 }
