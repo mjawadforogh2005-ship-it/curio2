@@ -99,8 +99,8 @@ public class Alex(IGeneration generator)
         if (introduceChallenge || !session.Messages.Any())
             instruction += session.MisconceptionId.HasValue
                 ? " Open by presenting the supplied misconception and asking the teacher to correct it."
-                : " Generate a new opening question using a concrete scenario for this topic.";
-        var context = JsonSerializer.Serialize(new { classroom = Context(session), avoidRecentQuestions = recent });
+                : " Generate a new opening question. Choose a different situation and reasoning task from the recent examples; avoid paraphrasing them.";
+        var context = JsonSerializer.Serialize(new { classroom = Context(session), avoidRecentQuestions = recent.Take(12) });
         for (int attempt = 0; attempt < 2; attempt++)
         {
             var reply = await generator.Generate(instruction, context, false, ct);

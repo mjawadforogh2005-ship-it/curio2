@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Text.Json;
 using TeachBackAI.Web.Data;
 
 namespace TeachBackAI.Web.Services;
@@ -17,7 +18,7 @@ public record PracticeCard(string Question, string Answer, params string[] Alter
     };
 
     private static string Normalize(string value) =>
-        Regex.Replace(value.ToLowerInvariant().Trim().TrimEnd('.', '?', '!'), @"[\s-]+", " ");
+        Regex.Replace(value.ToLowerInvariant().Trim().TrimEnd('.', '?', '!'), @"\s+", " ");
 
     private static readonly Dictionary<string, string> KazakhNumbers = new()
     {
@@ -27,8 +28,38 @@ public record PracticeCard(string Question, string Answer, params string[] Alter
         ["жиырма бір"] = "21", ["жиырма жеті"] = "27", ["минус төрт"] = "-4"
     };
 
-    public bool Accepts(string value, string language) =>
-        Accepts(language == "kk" ? KazakhNumbers.GetValueOrDefault(Normalize(value), value) : value);
+    public bool Accepts(string value, string language)
+    {
+        bool Matches(string claim)
+        {
+            if (language == "kk") claim = KazakhNumbers.GetValueOrDefault(Normalize(claim), claim);
+            return Accepts(claim);
+        }
+
+        // Recognize a result explicitly attributed to the requested quantity in prose.
+        // Keep the full unit/token together so a substring of an IP or decimal cannot score.
+        bool StatedValue(string sentence)
+        {
+            if (Regex.IsMatch(sentence, @"(?i)\b(?:not|never|maybe|or|не|или|емес|немесе)\b")) return false;
+            var result = Regex.Match(sentence, @"(?i)\b(?:TTL|answer|result|total|speed|distance|force|perimeter|it)\s+(?:will be|is|equals|becomes|drops to|decreases to)\s+(?<value>[+-]?[0-9][0-9./]*?(?:\s+[a-zа-яё/]+)?)\s*(?:$|\s+(?:after|at|when|on|for)\b)");
+            return result.Success && Matches(result.Groups["value"].Value);
+        }
+
+        var text = value.Replace("**", "").Replace("−", "-").Trim();
+        if (Matches(text)) return true;
+        // Isolate an asserted answer, not intermediate values in the working.
+        var explanation = Regex.Split(text, @"(?i)\s+[—–]\s+|\s*[,;:]?\s+(?:because|since|as a result of|потому что|так как|себебі|өйткені)\b|(?<=[.!?])\s+|[;\r\n]+");
+        string first = explanation[0].Trim().TrimEnd('.', ',', ':');
+        const string label = @"(?i)^(?:(?:therefore|so|значит|итак|демек|сондықтан)[, ]+)?(?:(?:the |my )?(?:final )?(?:answer|result|total|final value|speed|distance|force|perimeter|destination IP|TTL|it)|ответ|итог|жауап|жауабы|нәтиже|TTL|x|s)\s*(?:is\b|equals\b|равен\b|тең\b|[:=—–])\s*";
+        string claim = Regex.Replace(first, label, "").Trim();
+        if (Matches(claim) || StatedValue(first)) return true;
+
+        // Accept a stated result at the end of a worked solution, e.g. "So the answer is 2".
+        var conclusion = Regex.Match(text, @"(?i)(?:\b(?:therefore|so|итак|значит|демек|сондықтан)\b[, ]*|[.!?]\s+)(?<claim>[^.!?]+)[.!?]?\s*$");
+        if (conclusion.Success && claim == first)
+            return Matches(Regex.Replace(conclusion.Groups["claim"].Value.Trim(), label, ""));
+        return false;
+    }
 
     public bool Accepts(string value) =>
         Alternatives.Append(DisplayAnswer("ru")).Append(DisplayAnswer("kk")).Prepend(Answer).Any(a => Normalize(a) == Normalize(value));
@@ -345,7 +376,8 @@ public static class Practice
     public static string DisplayMessage(TeachingSession session, ChatMessage message)
     {
         if (message.Source != Source) return message.Content;
-        var card = Cards(session.TopicId, false).Concat(Cards(session.TopicId, true))
+        var card = message.PracticeCardJson is string snapshot ? JsonSerializer.Deserialize<PracticeCard>(snapshot)
+            : Cards(session.TopicId, false).Concat(Cards(session.TopicId, true))
             .FirstOrDefault(c => c.Question == message.Content);
         return card == null ? message.Content : DisplayQuestion(session, card);
     }
@@ -353,13 +385,16 @@ public static class Practice
     public static PracticeCard? Next(TeachingSession s, IEnumerable<string> history, bool challenge)
     {
         var asked = s.Messages.Where(m => m.Speaker == "Alex").Select(m => m.Content).ToHashSet();
-        var counts = history.CountByQuestion();
-        return Cards(s.TopicId, challenge).Where(c => !asked.Contains(c.Question))
-            .OrderBy(c => counts.GetValueOrDefault(c.Question)).ThenBy(_ => Random.Shared.Next()).FirstOrDefault();
+        asked.UnionWith(history);
+        var unused = Cards(s.TopicId, challenge).Where(c => !asked.Contains(c.Question)).ToArray();
+        if (unused.Length > 0) return unused[Random.Shared.Next(unused.Length)];
+        if (s.TopicId is < 1 or > 6) return null;
+        for (int sequence = asked.Count; ; sequence++)
+        {
+            var card = PracticeVariants.Create(s.TopicId, challenge, sequence);
+            if (!asked.Contains(card.Question)) return card;
+        }
     }
-
-    private static Dictionary<string, int> CountByQuestion(this IEnumerable<string> questions) =>
-        questions.GroupBy(q => q).ToDictionary(g => g.Key, g => g.Count());
 
     public static bool Started(TeachingSession s) => s.Messages.Any(m => m.Source == Source);
     public static int Answered(TeachingSession s) => Review(s).Count(x => x.Response != null);
@@ -373,7 +408,11 @@ public static class Practice
         var messages = s.Messages.OrderBy(m => m.Id == 0 ? int.MaxValue : m.Id).ToList();
         for (var i = 0; i < messages.Count; i++)
         {
-            if (messages[i].Source != Source || !cards.TryGetValue(messages[i].Content, out var card)) continue;
+            var message = messages[i];
+            if (message.Source != Source) continue;
+            var card = message.PracticeCardJson is string snapshot
+                ? JsonSerializer.Deserialize<PracticeCard>(snapshot) : cards.GetValueOrDefault(message.Content);
+            if (card == null) continue;
             var reply = messages.ElementAtOrDefault(i + 1);
             rows.Add((card, reply?.Speaker == "You" ? reply.Content : null));
         }

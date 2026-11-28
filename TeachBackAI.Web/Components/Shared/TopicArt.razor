@@ -2,5 +2,5 @@
 @code {
     [Parameter] public string Subject {get;set;}="";
     private string Style => Subject switch { "Networking"=>"network-art", "Systems"=>"system-art", _=>"code-art" };
-    private string Icon => Subject switch { "Networking"=>"diagram-3", "Systems"=>"cpu", _=>"braces" };
+    private string Icon => Subject switch { "Networking"=>"diagram-3", "Systems"=>"cpu", "Math"=>"calculator", "Physics"=>"lightning", "Chemistry"=>"droplet", _=>"braces" };
 }

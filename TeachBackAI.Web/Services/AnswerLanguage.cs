@@ -10,7 +10,7 @@ public static class AnswerLanguage
     private static readonly HashSet<string> TechnicalTerms = new(StringComparer.OrdinalIgnoreCase)
     {
         "IP", "IPv4", "IPv6", "MAC", "ARP", "DHCP", "DNS", "CIDR", "NAT", "TTL",
-        "CPU", "FIFO", "LRU", "Ethernet", "KiB", "ms", "A", "B", "C", "R1", "R2",
+        "m", "s", "km", "cm", "kg", "g", "mol", "L", "N", "H2O", "CO2", "x", "CPU", "FIFO", "LRU", "Ethernet", "KiB", "ms", "A", "B", "C", "R1", "R2",
         "break", "continue", "foreach", "for", "while", "do", "int", "true", "false"
     };
 

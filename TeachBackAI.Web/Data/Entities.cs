@@ -54,6 +54,7 @@ public class ChatMessage
     public int Id { get; set; }
     public Guid TeachingSessionId { get; set; }
     public string Speaker { get; set; } = "Alex";
+    public string? PracticeCardJson { get; set; }
     public string Source { get; set; } = "Lesson card";
     public string Content { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

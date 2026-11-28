@@ -85,6 +85,9 @@ namespace TeachBackAI.Web.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("PracticeCardJson")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -127,6 +130,27 @@ namespace TeachBackAI.Web.Data.Migrations
                     b.ToTable("Misconception");
 
                     b.HasData(
+                        new
+                        {
+                            Id = 4,
+                            Correction = "A nonzero intercept is added once and does not double.",
+                            Statement = "Doubling the input always doubles the output of a linear formula.",
+                            TopicId = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Correction = "Zero acceleration means velocity stays constant, including a nonzero velocity.",
+                            Statement = "Zero acceleration means zero speed.",
+                            TopicId = 5
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Correction = "Amount in moles equals mass divided by molar mass; equal masses can represent different amounts.",
+                            Statement = "Equal masses of all substances contain equal numbers of molecules.",
+                            TopicId = 6
+                        },
                         new
                         {
                             Id = 1,
@@ -299,6 +323,42 @@ namespace TeachBackAI.Web.Data.Migrations
                             Opening = "How does a C# loop decide whether to run its body again?",
                             Subject = "Programming",
                             Title = "Programming loops in C#"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Model patterns, rates of change and linear equations.",
+                            Difficulty = "Foundations",
+                            ExpectedKnowledge = "Signed numbers and basic arithmetic.",
+                            FollowUp = "How could two journeys reveal the starting fee?",
+                            Objectives = "Connect algebraic expressions to quantities and solve for unknowns.",
+                            Opening = "If a taxi charges a starting fee, does doubling the distance double the fare?",
+                            Subject = "Math",
+                            Title = "Math"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Predict motion from speed, acceleration and time.",
+                            Difficulty = "Foundations",
+                            ExpectedKnowledge = "Distances, times and basic arithmetic.",
+                            FollowUp = "How would its position change each second?",
+                            Objectives = "Distinguish speed from acceleration and track units.",
+                            Opening = "Can an object move when its acceleration is zero?",
+                            Subject = "Physics",
+                            Title = "Physics"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Count particles, compare amounts and reason about solutions.",
+                            Difficulty = "Foundations",
+                            ExpectedKnowledge = "Ratios, multiplication and division.",
+                            FollowUp = "How could molar mass change your prediction?",
+                            Objectives = "Distinguish mass, amount of substance and concentration.",
+                            Opening = "Do equal masses of two substances always contain equal numbers of molecules?",
+                            Subject = "Chemistry",
+                            Title = "Chemistry"
                         });
                 });
 

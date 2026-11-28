@@ -13,7 +13,7 @@ dotnet test --no-build
 dotnet run --project .\TeachBackAI.Web --launch-profile http
 ```
 
-Open **http://localhost:5136**. On first startup EF Core migrates a local SQLite database in the web project. The three topic cards and their misconceptions are seeded by the migration. Each browser workspace gets one fictional example report. Bootstrap and Chart.js are bundled locally.
+Open **http://localhost:5136**. On first startup EF Core migrates a local SQLite database in the web project. The six topic cards and their misconceptions are seeded by the migration. Each browser workspace gets one fictional example report. Bootstrap and Chart.js are bundled locally.
 
 ## Live Gemini mode
 

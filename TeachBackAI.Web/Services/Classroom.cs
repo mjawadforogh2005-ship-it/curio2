@@ -63,7 +63,7 @@ public class Classroom(ClassroomDb db, Alex alex)
     private Task<List<string>> RecentQuestions(TeachingSession s, CancellationToken ct) =>
         db.Set<ChatMessage>().Where(m => m.Source == "Gemini" && db.Sessions.Any(old =>
             old.Id == m.TeachingSessionId && old.StudentId == s.StudentId && old.TopicId == s.TopicId && old.Id != s.Id))
-            .OrderByDescending(m => m.Id).Select(m => m.Content).Take(12).ToListAsync(ct);
+            .OrderByDescending(m => m.Id).Select(m => m.Content).ToListAsync(ct);
 
     private async Task AskPractice(TeachingSession s, bool challenge)
     {
@@ -73,7 +73,7 @@ public class Classroom(ClassroomDb db, Alex alex)
             .Select(m => m.Content).ToListAsync();
         var card = Practice.Next(s, history, challenge) ?? Practice.Next(s, history, false);
         if (card == null) throw new InvalidOperationException("Live AI is unavailable and there are no reviewed practice questions for this topic.");
-        s.Messages.Add(new() { Source = Practice.Source, Content = card.Question });
+        s.Messages.Add(new() { Source = Practice.Source, Content = card.Question, PracticeCardJson = System.Text.Json.JsonSerializer.Serialize(card) });
     }
 
     public async Task Update(TeachingSession s, int version, string action, string input, CancellationToken ct)

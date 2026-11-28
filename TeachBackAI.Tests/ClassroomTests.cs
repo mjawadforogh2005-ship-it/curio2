@@ -31,7 +31,7 @@ public class ClassroomTests
         var options = new DbContextOptionsBuilder<ClassroomDb>().UseSqlite(connection).Options;
         await using var db = new ClassroomDb(options);
         await db.Database.MigrateAsync();
-        Assert.Equal(3, await db.Topics.CountAsync());
+        Assert.Equal(6, await db.Topics.CountAsync());
         var stub = new ModelStub();
         var alex = new Alex(stub);
         var classroom = new Classroom(db, alex);
@@ -148,6 +148,9 @@ public class ClassroomTests
     [InlineData(1, 0)]
     [InlineData(2, 2)]
     [InlineData(3, 5)]
+    [InlineData(4, 4)]
+    [InlineData(5, 3)]
+    [InlineData(6, 2)]
     public async Task PracticeGradesRealAnswersAndExhaustsUnseenQuestionsFirst(int topic, int correct)
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -158,9 +161,9 @@ public class ClassroomTests
         var classroom = new Classroom(db, new Alex(new LocalGeneration()));
         await classroom.CreateStudent(owner);
         var seen = new HashSet<string>();
-        for (int set = 0; set < 2; set++)
+        for (int set = 0; set < 5; set++)
         {
-            var session = await classroom.Start(owner, topic, false);
+            var session = await classroom.Start(owner, topic, false, persona: "Curious kid");
             Assert.Null(session.HiddenMisconceptionId);
             for (int i = 0; i < 5; i++)
             {
@@ -202,6 +205,37 @@ public class ClassroomTests
                 s.Messages.Add(new() { Speaker = "You", Content = card.DisplayAnswer(language) });
                 Assert.Equal(20, Practice.Grade(s).PracticePercent);
             }
+        }
+    }
+
+    [Theory]
+    [InlineData("**TTL = 2.** Себебі әрбір маршрутизатор TTL мәнін 1-ге азайтады.", true)]
+    [InlineData("The answer is 2 because both routers decrement TTL.", true)]
+    [InlineData("Ответ: 2, потому что пакет проходит два маршрутизатора.", true)]
+    [InlineData("After two hops, the value decreases. So the answer is 2.", true)]
+    [InlineData("TTL = 3 because it crosses 2 routers.", false)]
+    [InlineData("Maybe 2 or 3", false)]
+    [InlineData("After passing through both routers, the TTL drops to 2.", true)]
+    [InlineData("It will be 2 after the second hop.", true)]
+    [InlineData("The answer is 2.5 after forwarding.", false)]
+    [InlineData("-2", false)]
+    public void GradeTheStatedResultInsteadOfIntermediateNumbers(string input, bool expected) =>
+        Assert.Equal(expected, new PracticeCard("Final TTL?", "2").Accepts(input, "kk"));
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    public void ReopeningChallengeUsesFreshLocalizedCards(int topic)
+    {
+        var session = new TeachingSession { TopicId = topic, Language = "kk", Persona = "Curious kid" };
+        var past = new HashSet<string>();
+        for (int i = 0; i < 40; i++)
+        {
+            var card = Practice.Next(session, past, true)!;
+            Assert.True(past.Add(card.Question));
+            Assert.NotEmpty(card.Russian!);
+            Assert.NotEmpty(card.Kazakh!);
         }
     }
 

@@ -6,7 +6,7 @@ else if(S.CompletedAt.HasValue){<h1>Session completed</h1><a href="@($"/results/
 else{
 <header><small class="eyebrow">@(S.MisconceptionId.HasValue?"FIND MY MISTAKE":"TEACHING ROOM")</small><h1>@S.Topic.Title</h1><p>@S.Topic.Objectives</p></header>
 <div class="room-grid"><section class="conversation">
-<div class="chat-top"><span class="avatar" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span><div><strong>Alex</strong><small>Virtual CS student · @(Offline?"Local short-answer practice":"Gemini teaching session") · @S.Persona · @TeachingOptions.Languages[S.Language]</small></div><span class="count">@Turns / @Limit turns</span></div>
+<div class="chat-top"><span class="avatar" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span><div><strong>Alex</strong><small>Virtual student · @(Offline?"Local short-answer practice":"Gemini teaching session") · @S.Persona · @TeachingOptions.Languages[S.Language]</small></div><span class="count">@Turns / @Limit turns</span></div>
 @foreach(var m in S.Messages.OrderBy(m=>m.Id)){
 <div class="bubble @(m.Speaker=="You"?"teacher":"")"><small>@m.Speaker · @m.Source</small><p>@Practice.DisplayMessage(S, m)</p></div>
 }
@@ -15,13 +15,13 @@ else{
 <p role="alert" lang="kk">Жауабыңызды қазақша жазыңыз. Қайта жауап беруге болады. Бұл әрекет есептелмеді.</p>
 }
 @if(Turns<Limit){
-<form class="composer" method="post" action="/classroom/send"><SessionFields Session="S" /><label for="explanation">@(Offline?"Your short answer":"Your explanation")</label><textarea id="explanation" name="explanation" required maxlength="2000" rows="3" placeholder="@(Offline?"Enter the requested term, number or choice":"Explain it to Alex in your own words…")"></textarea><button>@(Offline?"Submit answer":"Send explanation") ↑</button></form>
+<form class="composer" method="post" action="/classroom/send"><SessionFields Session="S" /><label for="explanation">@(Offline?"Your short answer":"Your explanation")</label><textarea id="explanation" name="explanation" required maxlength="2000" rows="3" placeholder="@(Offline?"Start with your answer. You can explain it afterward.":"Explain it to Alex in your own words…")"></textarea><button>@(Offline?"Submit answer":"Send explanation") ↑</button></form>
 }
 <div class="actions">
 @if(Offline && Turns<Limit){<form method="post" action="/classroom/skip"><SessionFields Session="S" /><button class="outline">Skip question</button></form>}
 @if(!S.MisconceptionId.HasValue && Turns<Limit){<form method="post" action="/classroom/challenge"><SessionFields Session="S" /><button class="outline">Find My Mistake</button></form>}
 <form method="post" action="/classroom/finish"><SessionFields Session="S" /><button class="outline" >Finish session →</button></form></div></section>
-<aside class="lesson-guide panel"><small class="eyebrow">SESSION GUIDE</small>@if(Offline){<h2>Short-answer practice</h2><p>Five questions, 20 points each. Use the requested term or value. Skipped and unfinished checks earn zero.</p>}
+<aside class="lesson-guide panel"><small class="eyebrow">SESSION GUIDE</small>@if(Offline){<h2>Short-answer practice</h2><p>Five questions, 20 points each. Give your answer first, then explain your reasoning if you like. Skipped and unfinished checks earn zero.</p>}
 else{<h2>Teach it back</h2><ol><li>Explain the concept in your own words.</li><li>Walk Alex through one example.</li><li>Correct a misconception and review your report.</li></ol>}<hr /><strong>Lesson progress</strong><progress aria-label="Lesson turns used" value="@Turns" max="@Limit"></progress><small>@Turns of @Limit turns used</small></aside></div>
 }
 @code{
