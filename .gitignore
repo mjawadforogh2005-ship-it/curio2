@@ -488,3 +488,7 @@ $RECYCLE.BIN/
 *.db-shm
 *.db-wal
 .env
+
+*.db
+*.db-shm
+*.db-wal
