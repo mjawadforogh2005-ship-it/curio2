@@ -28,7 +28,7 @@ Open **http://localhost:5136**. On first startup EF Core migrates a local SQLite
    dotnet run --project .\TeachBackAI.Web --launch-profile http
    ```
 
-3. Open Settings to check configuration. A reply marked **Gemini** confirms that a live request succeeded. Alex's opening questions and challenge statements use reviewed cards. Conversations send the bounded, ordered transcript to the official Google GenAI .NET SDK. The server discovers available models and prefers a stable Flash text model. To select a specific model, set `$env:Gemini__Model` to a generateContent model ID available to your key before starting the app. Server deployments can use the environment variable `Gemini__ApiKey`.
+3. Open Settings to check configuration. A reply marked **Gemini** confirms that a live request succeeded. Gemini generates opening questions and follow-ups on demand. Recent questions from the same learner and topic help vary new sessions. Challenges draw on reviewed misconceptions. Conversations send the bounded, ordered transcript to the official Google GenAI .NET SDK. The server discovers available models and prefers a stable Flash text model. To select a specific model, set `$env:Gemini__Model` to a generateContent model ID available to your key before starting the app. Server deployments can use the environment variable `Gemini__ApiKey`.
 
 ## Offline competition mode
 
@@ -39,14 +39,14 @@ $env:Gemini__Demo = "true"
 dotnet run --project .\TeachBackAI.Web --launch-profile http
 ```
 
-Demo replies use reviewed question cards. An unavailable model, timeout, rejected response or invalid assessment produces a labeled fallback. Sample scores are illustrative and excluded from averages and trend charts. To restore live mode, remove the environment override with `Remove-Item Env:Gemini__Demo` and restart.
+Offline practice uses sets of five short-answer checks, with 20 points per correct term or value. Skipped, incorrect and unfinished checks earn zero. Previously unseen cards are prioritized per learner and topic. If the question service fails, the room switches to this labeled practice set; its score covers only those checks. Unavailable live assessments and historical sample reports display as ungraded. To restore live mode, remove the environment override with `Remove-Item Env:Gemini__Demo` and restart.
 
 ## Two-minute demonstration
 
 1. Show the dashboard and start **IP addresses and MAC addresses**.
 2. Explain that IP addresses support routing across networks and MAC addresses identify interfaces on the local link. Answer Alex's follow-up with an example of a laptop contacting a remote server.
 3. Choose **Find My Mistake** in the room. Identify the false claim and explain what a router does to the link-layer header on the outgoing hop. Answer the verification question.
-4. Finish the session. Show the five rubric scores, strengths, mistakes and next activity. In demo mode point out the illustrative report label.
+4. Finish the session. Show the five rubric scores, strengths, mistakes and next activity. In offline mode, review the answer key and practice score.
 5. Open **Session history**, revisit the report and expand the saved transcript. On the dashboard, completed live assessments contribute to the Chart.js progress trend.
 
 ## Structure and technologies
@@ -62,7 +62,7 @@ Demo replies use reviewed question cards. An unavailable model, timeout, rejecte
 | TeachBackAI.Web/Data/Migrations/ | EF Core migration and model snapshot |
 | TeachBackAI.Web/Services/Classroom.cs | Ownership queries, atomic session transitions, concurrency checks |
 | TeachBackAI.Web/Services/Gemini.cs | Official Google.GenAI SDK, mode instructions, model discovery, question fallback |
-| TeachBackAI.Web/Services/Reports.cs | JSON validation, rubric boundaries and fictional sample report |
+| TeachBackAI.Web/Services/Reports.cs | Live assessment JSON validation and rubric boundaries |
 | TeachBackAI.Web/wwwroot/ | Responsive CSS, Bootstrap 5, Chart.js and form loading state |
 | TeachBackAI.Tests/ | xUnit workflow and rubric tests against migrated in-memory SQLite |
 | scripts/smoke.py | Playwright end-to-end demo and isolation checks |
@@ -90,4 +90,4 @@ py .\scripts\smoke.py http://localhost:5136
 
 The app is intended for a local university demonstration. It uses an anonymous browser workspace. The cookie grants access to its records for up to 90 days. Clearing the cookie loses access, and people sharing a browser profile share that workspace. Authentication, cross-device recovery, automatic record deletion and production hosting are outside this version. Keep the database and ASP.NET data-protection keys private; configure HTTPS and durable protected storage before hosting. Live mode shares the transcript and topic with Google for processing. Keep personal information out of conversations and review the applicable tier conditions before introducing real student data.
 
-Live responses depend on credentials, model access and quota. AI feedback is an estimate and can be incorrect. Only live assessments appear in the progress chart. The suite uses a controlled model double to check transcript handling without consuming provider quota.
+Live responses depend on credentials, model access and quota. AI feedback is an estimate and can be incorrect. The progress chart includes graded sessions and excludes ungraded reports. The suite uses a controlled model double to check transcript handling without consuming provider quota.

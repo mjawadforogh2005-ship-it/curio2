@@ -1,29 +1,31 @@
 @page "/room/{Id:guid}"
 @inherits WorkspacePage
-@inject IGeneration Generation
 <PageTitle>Teaching room · TeachBack AI</PageTitle>
 @if(S is null){<h1>Session unavailable</h1><a href="/history">Return to history</a>}
 else if(S.CompletedAt.HasValue){<h1>Session completed</h1><a href="@($"/results/{Id}")">Open your learning report →</a>}
 else{
 <header><small class="eyebrow">@(S.MisconceptionId.HasValue?"FIND MY MISTAKE":"TEACHING ROOM")</small><h1>@S.Topic.Title</h1><p>@S.Topic.Objectives</p></header>
 <div class="room-grid"><section class="conversation">
-<div class="chat-top"><span class="avatar" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span><div><strong>Alex</strong><small>Virtual CS student · @(Demo?"Local demo":"Gemini enabled")</small></div><span class="count">@Turns / @Classroom.MaxTurns turns</span></div>
+<div class="chat-top"><span class="avatar" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span><div><strong>Alex</strong><small>Virtual CS student · @(Offline?"Local short-answer practice":"Gemini teaching session")</small></div><span class="count">@Turns / @Limit turns</span></div>
 @foreach(var m in S.Messages.OrderBy(m=>m.Id)){
 <div class="bubble @(m.Speaker=="You"?"teacher":"")"><small>@m.Speaker · @m.Source</small><p>@m.Content</p></div>
 }
 <div id="latest"></div>
-@if(Turns<Classroom.MaxTurns){
-<form class="composer" method="post" action="/classroom/send"><SessionFields Session="S" /><label for="explanation">Your explanation</label><textarea id="explanation" name="explanation" required maxlength="2000" rows="3" placeholder="Explain it to Alex in your own words…"></textarea><button>Send explanation ↑</button></form>
+@if(Turns<Limit){
+<form class="composer" method="post" action="/classroom/send"><SessionFields Session="S" /><label for="explanation">@(Offline?"Your short answer":"Your explanation")</label><textarea id="explanation" name="explanation" required maxlength="2000" rows="3" placeholder="@(Offline?"Enter the requested term, number or choice":"Explain it to Alex in your own words…")"></textarea><button>@(Offline?"Submit answer":"Send explanation") ↑</button></form>
 }
 <div class="actions">
-@if(!S.MisconceptionId.HasValue && Turns<Classroom.MaxTurns){<form method="post" action="/classroom/challenge"><SessionFields Session="S" /><button class="outline">Find My Mistake</button></form>}
-<form method="post" action="/classroom/finish"><SessionFields Session="S" /><button class="outline" disabled="@(Turns==0)">Finish session →</button></form></div></section>
-<aside class="lesson-guide panel"><small class="eyebrow">SESSION GUIDE</small><h2>Teach it back</h2><ol><li>Explain the concept in your own words.</li><li>Walk Alex through one example.</li><li>Correct a misconception and review your report.</li></ol><hr /><strong>Lesson progress</strong><progress aria-label="Lesson turns used" value="@Turns" max="@Classroom.MaxTurns"></progress><small>@Turns of @Classroom.MaxTurns turns used</small></aside></div>
+@if(Offline && Turns<Limit){<form method="post" action="/classroom/skip"><SessionFields Session="S" /><button class="outline">Skip question</button></form>}
+@if(!S.MisconceptionId.HasValue && Turns<Limit){<form method="post" action="/classroom/challenge"><SessionFields Session="S" /><button class="outline">Find My Mistake</button></form>}
+<form method="post" action="/classroom/finish"><SessionFields Session="S" /><button class="outline" >Finish session →</button></form></div></section>
+<aside class="lesson-guide panel"><small class="eyebrow">SESSION GUIDE</small>@if(Offline){<h2>Short-answer practice</h2><p>Five questions, 20 points each. Use the requested term or value. Skipped and unfinished checks earn zero.</p>}
+else{<h2>Teach it back</h2><ol><li>Explain the concept in your own words.</li><li>Walk Alex through one example.</li><li>Correct a misconception and review your report.</li></ol>}<hr /><strong>Lesson progress</strong><progress aria-label="Lesson turns used" value="@Turns" max="@Limit"></progress><small>@Turns of @Limit turns used</small></aside></div>
 }
 @code{
     [Parameter] public Guid Id {get;set;}
     private TeachingSession? S;
-    private int Turns=>S!.Messages.Count(m=>m.Speaker=="You");
-    private bool Demo=>Generation is LocalGeneration;
+    private bool Offline=>Practice.Started(S!);
+    private int Limit=>Offline ? Practice.Length : Classroom.MaxTurns;
+    private int Turns=>Offline ? Practice.Answered(S!) : S!.Messages.Count(m=>m.Speaker=="You");
     protected override async Task OnParametersSetAsync()=>S=await Classroom.Load(Owner,Id);
 }

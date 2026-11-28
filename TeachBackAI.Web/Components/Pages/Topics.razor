@@ -2,8 +2,10 @@
 @page "/challenge"
 @inject NavigationManager Nav
 @inject ClassroomDb Db
+@inject IGeneration Generation
 <PageTitle>@Title · TeachBack AI</PageTitle>
 <header><small class="eyebrow">CLASSROOM</small><h1>@Title</h1><p>@(Challenge?"Alex has a mistaken idea. Choose a topic, find the error and explain your correction.":"Choose a concept you want to teach Alex.")</p></header>
+<p><strong>@(Generation is LocalGeneration?"Offline practice":"Gemini enabled")</strong> · @(Generation is LocalGeneration?"Five reviewed short-answer questions per set.":"Questions are generated when you start and respond. If Gemini is unavailable, the room switches to labeled short-answer practice.")</p>
 <div class="catalog">
 @foreach(var t in TopicsList)
 {

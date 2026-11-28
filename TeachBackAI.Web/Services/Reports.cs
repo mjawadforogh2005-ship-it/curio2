@@ -37,19 +37,4 @@ public static class Reports
         };
     }
 
-    public static Assessment Sample(Topic t) => new()
-    {
-        Sample = true,
-        Accuracy = 24,
-        Understanding = 19,
-        Clarity = 13,
-        Examples = 9,
-        Correction = 12,
-        Strengths = "The sample teacher distinguishes the key concepts.",
-        Mistakes = "The fictional example omits a step in the explanation.",
-        Improve = t.Objectives,
-        Corrected = t.Misconceptions.First().Correction,
-        Next = t.FollowUp,
-        Summary = "Illustrative feedback for a fictional explanation. Your own responses have not been graded."
-    };
 }

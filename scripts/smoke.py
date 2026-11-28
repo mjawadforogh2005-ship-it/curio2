@@ -13,21 +13,26 @@ with sync_playwright() as engine:
     page.get_by_role("heading", name="Welcome back, teacher.").wait_for()
     page.get_by_text("Start a teaching session").click()
     page.get_by_text("Teach this topic").first.click()
-    page.locator("textarea").fill("IP addresses help routers forward packets between networks. MAC addresses identify interfaces on the local link.")
-    page.get_by_text("Send explanation").click()
-    page.get_by_text("What happens to the addresses").wait_for()
-    page.get_by_role("button", name="Find My Mistake").click()
-    page.get_by_text("Where did I go wrong?", exact=False).wait_for()
-    page.locator("textarea").fill("They do different jobs. A router uses a new link-layer header on its outgoing link.")
-    page.get_by_text("Send explanation").click()
+    questions = set()
+    for turn in range(5):
+        question = page.locator(".bubble:not(.teacher) p").last.inner_text()
+        assert question not in questions
+        questions.add(question)
+        if turn == 1:
+            page.get_by_role("button", name="Find My Mistake").click()
+        if turn == 2:
+            page.get_by_role("button", name="Skip question").click()
+        else:
+            page.locator("textarea").fill("deliberately wrong")
+            page.get_by_role("button", name="Submit answer").click()
     page.get_by_role("button", name="Finish session").click()
-    page.get_by_text("ILLUSTRATIVE SCORE", exact=True).wait_for()
+    assert page.locator(".score").inner_text() == "0/100"
     result = page.url
     page.get_by_text("Read the session transcript").click()
-    page.get_by_text("They do different jobs.", exact=False).wait_for()
+    page.locator("details").get_by_text("deliberately wrong", exact=False).first.wait_for()
     page.get_by_role("link", name="View session history").click()
     page.locator(f'a[href="{result.removeprefix(base)}"]').click()
-    page.get_by_text("ILLUSTRATIVE SCORE", exact=True).wait_for()
+    page.get_by_text("PRACTICE SCORE", exact=True).wait_for()
     outsider = browser.new_page()
     outsider.goto(result)
     outsider.get_by_role("heading", name="Report unavailable").wait_for()
@@ -37,6 +42,6 @@ with sync_playwright() as engine:
         assert response.ok and page.locator("h1").is_visible(), path
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
     page.get_by_text("Start challenge").last.click()
-    page.get_by_text("Every for loop", exact=False).wait_for()
+    page.get_by_role("button", name="Skip question").wait_for()
     assert not errors, errors
     print("Browser workflow, persistence, record isolation and mobile navigation passed.")

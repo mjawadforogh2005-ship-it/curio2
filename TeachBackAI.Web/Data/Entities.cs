@@ -71,5 +71,6 @@ public class Assessment
     public string Next { get; set; } = "";
     public string Summary { get; set; } = "";
     public bool Sample { get; set; }
-    [NotMapped] public int Total => Accuracy + Understanding + Clarity + Examples + Correction;
+    public int? PracticePercent { get; set; }
+    [NotMapped] public int Total => PracticePercent ?? (Accuracy + Understanding + Clarity + Examples + Correction);
 }

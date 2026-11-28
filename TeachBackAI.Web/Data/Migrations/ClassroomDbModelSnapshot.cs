@@ -50,6 +50,9 @@ namespace TeachBackAI.Web.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("PracticePercent")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("Sample")
                         .HasColumnType("INTEGER");
 

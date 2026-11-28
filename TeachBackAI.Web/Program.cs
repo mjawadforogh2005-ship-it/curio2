@@ -63,7 +63,7 @@ app.MapPost("/classroom/{action}", async (string action, HttpContext c, Classroo
     {
         if (action == "start" && int.TryParse(form["topic"], out var topic))
         {
-            var session = await classroom.Start(owner, topic, form["mode"] == "challenge");
+            var session = await classroom.Start(owner, topic, form["mode"] == "challenge", c.RequestAborted);
             return Results.Redirect($"/room/{session.Id}");
         }
         if (!Guid.TryParse(form["session"], out var id) || !int.TryParse(form["version"], out var version)) return Results.BadRequest();

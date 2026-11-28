@@ -22,7 +22,7 @@ public class Classroom(ClassroomDb db, Alex alex)
             Topic = topic,
             StartedAt = DateTime.UtcNow.AddDays(-1),
             CompletedAt = DateTime.UtcNow.AddDays(-1).AddMinutes(3),
-            Report = Reports.Sample(topic)
+            Report = new Assessment { Sample = true }
         };
         sample.Messages.Add(new() { Content = topic.Opening, Source = "Fictional example" });
         sample.Messages.Add(new() { Speaker = "You", Source = "Fictional example", Content = "A while loop checks its condition before each iteration." });
@@ -30,24 +30,35 @@ public class Classroom(ClassroomDb db, Alex alex)
         await db.SaveChangesAsync();
     }
 
-    public async Task<TeachingSession> Start(Guid owner, int topicId, bool challenge)
+    public async Task<TeachingSession> Start(Guid owner, int topicId, bool challenge, CancellationToken ct = default)
     {
         var topic = await db.Topics.Include(t => t.Misconceptions).SingleOrDefaultAsync(t => t.Id == topicId)
             ?? throw new InvalidOperationException("Choose a listed topic.");
-        var s = new TeachingSession { StudentId = owner, Topic = topic };
-        if (challenge) AddChallenge(s);
-        else s.Messages.Add(new() { Content = topic.Opening });
+        var s = new TeachingSession { StudentId = owner, Topic = topic, TopicId = topic.Id };
+        if (challenge) s.MisconceptionId = topic.Misconceptions.First().Id;
+        ChatMessage? opening = null;
+        if (!alex.IsLocal) opening = await alex.Reply(s, await RecentQuestions(s, ct), ct);
+        if (opening != null) s.Messages.Add(opening);
+        else await AskPractice(s, challenge);
         db.Sessions.Add(s);
         await db.SaveChangesAsync();
         return s;
     }
 
-    private static void AddChallenge(TeachingSession s)
+    private Task<List<string>> RecentQuestions(TeachingSession s, CancellationToken ct) =>
+        db.Set<ChatMessage>().Where(m => m.Source == "Gemini" && db.Sessions.Any(old =>
+            old.Id == m.TeachingSessionId && old.StudentId == s.StudentId && old.TopicId == s.TopicId && old.Id != s.Id))
+            .OrderByDescending(m => m.Id).Select(m => m.Content).Take(12).ToListAsync(ct);
+
+    private async Task AskPractice(TeachingSession s, bool challenge)
     {
-        if (s.MisconceptionId.HasValue) throw new InvalidOperationException("This challenge has already started.");
-        var misconception = s.Topic.Misconceptions.OrderBy(m => m.Id).First();
-        s.MisconceptionId = misconception.Id;
-        s.Messages.Add(new() { Content = $"I think this is true: “{misconception.Statement}” Where did I go wrong?", Source = "Find My Mistake" });
+        var history = await db.Set<ChatMessage>()
+            .Where(m => m.Source == Practice.Source && db.Sessions.Any(old =>
+                old.Id == m.TeachingSessionId && old.StudentId == s.StudentId && old.TopicId == s.TopicId))
+            .Select(m => m.Content).ToListAsync();
+        var card = Practice.Next(s, history, challenge) ?? Practice.Next(s, history, false);
+        if (card == null) throw new InvalidOperationException("Live AI is unavailable and there are no reviewed practice questions for this topic.");
+        s.Messages.Add(new() { Source = Practice.Source, Content = card.Question });
     }
 
     public async Task Update(TeachingSession s, int version, string action, string input, CancellationToken ct)
@@ -56,15 +67,39 @@ public class Classroom(ClassroomDb db, Alex alex)
         var turns = s.Messages.Count(m => m.Speaker == "You");
         switch (action)
         {
+            case "send" when Practice.Started(s):
+            case "skip" when Practice.Started(s):
+                if (Practice.Answered(s) >= Practice.Length) throw new InvalidOperationException("Finish this completed practice set.");
+                input = action == "skip" ? Practice.Skip : input.Trim();
+                if (input.Length is 0 or > 2000) throw new InvalidOperationException("Enter a short answer or choose Skip.");
+                s.Messages.Add(new() { Speaker = "You", Source = "Teacher", Content = input });
+                if (Practice.Answered(s) < Practice.Length) await AskPractice(s, false);
+                break;
             case "send":
                 input = input.Trim();
                 if (input.Length is 0 or > 2000 || turns >= MaxTurns) throw new InvalidOperationException("Send 1–2,000 characters within the turn limit.");
                 s.Messages.Add(new() { Speaker = "You", Source = "Teacher", Content = input });
-                s.Messages.Add(await alex.Reply(s, ct));
+                if (turns + 1 < MaxTurns)
+                {
+                    var reply = await alex.Reply(s, await RecentQuestions(s, ct), ct);
+                    if (reply != null) s.Messages.Add(reply);
+                    else await AskPractice(s, false);
+                }
                 break;
-            case "challenge" when turns < MaxTurns: AddChallenge(s); break;
-            case "finish" when turns > 0:
-                s.Report = await alex.AssessSession(s, ct);
+            case "challenge" when Practice.Started(s):
+                if (s.MisconceptionId.HasValue || Practice.Answered(s) >= Practice.Length) throw new InvalidOperationException("Challenge unavailable.");
+                s.MisconceptionId = s.Topic.Misconceptions.First().Id;
+                await AskPractice(s, true);
+                break;
+            case "challenge" when turns < MaxTurns:
+                if (s.MisconceptionId.HasValue) throw new InvalidOperationException("This challenge has already started.");
+                s.MisconceptionId = s.Topic.Misconceptions.First().Id;
+                var challenge = await alex.Reply(s, await RecentQuestions(s,ct), ct, introduceChallenge:true);
+                if (challenge != null) s.Messages.Add(challenge);
+                else await AskPractice(s,true);
+                break;
+            case "finish":
+                s.Report = Practice.Started(s) ? Practice.Grade(s) : await alex.AssessSession(s, ct);
                 s.CompletedAt = DateTime.UtcNow;
                 break;
             default: throw new InvalidOperationException("This action is unavailable. Explain an idea before finishing.");
