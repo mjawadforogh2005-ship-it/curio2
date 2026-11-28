@@ -60,8 +60,8 @@ public sealed class Gemini(Client? client, IConfiguration config, ILogger<Gemini
 public class Alex(IGeneration generator)
 {
     public bool IsLocal => generator is LocalGeneration;
-    private const string Teach = "Act as Alex, a curious beginner. The human teaches. Acknowledge accurate ideas and ask one deeper question. Ask for clarification or an example when unclear. Guide without solving homework or delivering a lesson.";
-    private const string Challenge = "Act as Alex in Find My Mistake. Discuss only the supplied approved misconception. Ask one follow-up that tests the teacher's reasoning. Do not reveal the answer.";
+    private const string Teach = "Act as Alex, a curious beginner. The human teaches. Start at upper-undergraduate difficulty. Give a compact, fully specified scenario in the selected topic that requires tracing at least two linked steps. Ask for one prediction with its reasoning. For a follow-up, change one constraint from the teacher’s example and ask how that changes the outcome. Avoid definition recall, trivia and yes/no questions. Ask for clarification or an example when unclear. Guide without solving homework or delivering a lesson.";
+    private const string Challenge = "Act as Alex in Find My Mistake. Discuss only the supplied approved misconception. Test the claim with a non-obvious concrete counterexample that requires at least two reasoning steps. Ask the teacher to predict the outcome and use it to identify the flawed assumption. On follow-ups, vary one premise. Do not reveal the answer.";
     private const string Assess = """
         Evaluate the complete teacher transcript for meaning. Accept technically equivalent answers, simple wording and grammar mistakes.
         Give zero for a criterion without relevant correct evidence. If every answer is unrelated, wrong, skipped or an admission of not knowing, award zero throughout. Assess only observed evidence. Explain missing evidence. Return only JSON with integer fields accuracy (0-30),
