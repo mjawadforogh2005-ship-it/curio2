@@ -12,15 +12,13 @@
 <section class="topic-detail" id="@($"topic-{t.Id}")"><TopicArt Subject="@t.Subject" /><div class="catalog-body"><small class="eyebrow">@t.Subject · @t.Difficulty</small><h2>@t.Title</h2><p>@t.Description</p>
 <details><summary>Learning objectives and preparation</summary><p>@t.Objectives</p><p><strong>Before you start</strong> · @t.ExpectedKnowledge</p><p><strong>Example question</strong> · @t.Opening</p></details>
 <form method="post" action="/classroom/start"><AntiforgeryToken /><input type="hidden" name="topic" value="@t.Id" /><input type="hidden" name="mode" value="@(Challenge?"challenge":"teach")" />
-@if(!Challenge && Generation is not LocalGeneration){
 <label class="form-label" for="persona-@t.Id">Alex’s persona</label>
 <select class="form-select mb-2" name="persona" id="persona-@t.Id">
 @foreach(var option in TeachingOptions.Personas){
 <option value="@option.Key" selected="@(option.Key == TeachingOptions.DefaultPersona)">@option.Key — @option.Value</option>
 }
 </select>
-}
-<label class="form-label" for="language-@t.Id">Live session language</label>
+<label class="form-label" for="language-@t.Id">Session language</label>
 <select class="form-select mb-2" name="language" id="language-@t.Id">
 @foreach(var option in TeachingOptions.Languages){
 <option value="@option.Key" lang="@option.Key" selected="@(option.Key == TeachingOptions.DefaultLanguage)">@option.Value</option>

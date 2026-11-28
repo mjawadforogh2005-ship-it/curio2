@@ -182,6 +182,30 @@ public class ClassroomTests
     }
 
     [Theory]
+    [InlineData("ru", "Curious kid", "Почему")]
+    [InlineData("kk", "Skeptical interviewer", "Шектік")]
+    [InlineData("en", "Classmate", "together")]
+    public void OfflineCardsUseSelectedLanguageAndPersona(string language, string persona, string tone)
+    {
+        for (int topic = 1; topic <= 3; topic++)
+        {
+            var s = new TeachingSession { TopicId = topic, Language = language, Persona = persona };
+            foreach (var card in Practice.Cards(topic, false).Concat(Practice.Cards(topic, true)))
+            {
+                var message = new ChatMessage { Source = Practice.Source, Content = card.Question };
+                var displayed = Practice.DisplayMessage(s, message);
+                Assert.Contains(tone, displayed);
+                if (language != "en") Assert.DoesNotContain(card.Question, displayed);
+                Assert.True(card.Accepts(card.DisplayAnswer(language)));
+                s.Messages.Clear();
+                s.Messages.Add(message);
+                s.Messages.Add(new() { Speaker = "You", Content = card.DisplayAnswer(language) });
+                Assert.Equal(20, Practice.Grade(s).PracticePercent);
+            }
+        }
+    }
+
+    [Theory]
     [InlineData("accuracy", 31)]
     [InlineData("understanding", 26)]
     [InlineData("clarity", 16)]

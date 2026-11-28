@@ -95,8 +95,7 @@ public class Alex(IGeneration generator)
         var prior = session.Messages.Where(m => m.Speaker == "Alex").Select(m => m.Content).Concat(recent)
             .Select(QuestionKey).ToHashSet();
         var instruction = (session.MisconceptionId.HasValue ? Challenge : Teach) + Boundary + LanguageInstruction(session);
-        if (!session.MisconceptionId.HasValue)
-            instruction += " Tone and question style only: " + TeachingOptions.Personas[TeachingOptions.Persona(session.Persona)];
+        instruction += " Tone and question style only: " + TeachingOptions.Personas[TeachingOptions.Persona(session.Persona)];
         if (introduceChallenge || !session.Messages.Any())
             instruction += session.MisconceptionId.HasValue
                 ? " Open by presenting the supplied misconception and asking the teacher to correct it."

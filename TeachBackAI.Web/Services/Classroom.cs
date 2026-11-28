@@ -38,7 +38,7 @@ public class Classroom(ClassroomDb db, Alex alex)
         var s = new TeachingSession
         {
             StudentId = owner, Topic = topic, TopicId = topic.Id,
-            Persona = challenge ? TeachingOptions.DefaultPersona : TeachingOptions.Persona(persona),
+            Persona = TeachingOptions.Persona(persona),
             Language = TeachingOptions.Language(language)
         };
         if (challenge) s.MisconceptionId = topic.Misconceptions.First().Id;

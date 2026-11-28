@@ -9,7 +9,7 @@ else{
 @if(r.PracticePercent.HasValue){
 <section class="panel"><small class="eyebrow">PRACTICE SCORE</small><div class="score">@r.Total<small>/100</small></div>
 @foreach(var row in Practice.Review(S)){
-<p><strong>@row.Card.Question</strong><br />Your answer · @(row.Response ?? "Unanswered")<br />Answer key · @row.Card.Answer</p>
+<p><strong>@Practice.DisplayQuestion(S, row.Card)</strong><br />Your answer · @(row.Response ?? "Unanswered")<br />Answer key · @row.Card.DisplayAnswer(S.Language)</p>
 }</section>
 }
 else if(!r.Sample){
@@ -21,7 +21,7 @@ else if(!r.Sample){
 <section class="tile"><h3>@label</h3><p>@body</p></section>
 }</div>
 }
-<details class="panel"><summary>Read the session transcript</summary>@foreach(var m in S.Messages.OrderBy(m=>m.Id)){<p><b>@m.Speaker · @m.Source</b><br />@m.Content</p>}</details>
+<details class="panel"><summary>Read the session transcript</summary>@foreach(var m in S.Messages.OrderBy(m=>m.Id)){<p><b>@m.Speaker · @m.Source</b><br />@Practice.DisplayMessage(S, m)</p>}</details>
 <h2>Learning progress</h2><ProgressPlot Sessions="Sessions" /><a href="/history">View session history →</a>
 }
 @code{
