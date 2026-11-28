@@ -10,6 +10,9 @@ public class ClassroomDb(DbContextOptions<ClassroomDb> options) : DbContext(opti
     {
         model.Entity<TeachingSession>().HasOne<Student>().WithMany().HasForeignKey(s => s.StudentId);
         model.Entity<TeachingSession>().HasOne<Misconception>().WithMany().HasForeignKey(s => s.MisconceptionId).OnDelete(DeleteBehavior.Restrict);
+        model.Entity<TeachingSession>().HasOne<Misconception>().WithMany().HasForeignKey(s => s.HiddenMisconceptionId).OnDelete(DeleteBehavior.Restrict);
+        model.Entity<TeachingSession>().Property(s => s.Persona).HasDefaultValue(TeachingOptions.DefaultPersona);
+        model.Entity<TeachingSession>().Property(s => s.Language).HasDefaultValue(TeachingOptions.DefaultLanguage);
         model.Entity<Topic>().HasData(
             new Topic { Id = 1, Subject = "Networking", Title = "IP addresses and MAC addresses", Description = "Follow a packet from a laptop to another network.", Objectives = "Distinguish network and link-layer addressing. Explain what changes at a router.", ExpectedKnowledge = "Devices can exchange data over a network.", Opening = "My laptop has an IP address and a MAC address. Why does it need both?", FollowUp = "What happens to the addresses when a router forwards my packet?" },
             new Topic { Id = 2, Subject = "Systems", Title = "Operating system functions", Description = "Explore how programs share memory, devices and processor time.", Objectives = "Describe scheduling, memory isolation and device management.", ExpectedKnowledge = "Applications run on computer hardware.", Opening = "How can my music keep playing while I type in another app?", FollowUp = "If two apps need the same processor core, how can both make progress?" },

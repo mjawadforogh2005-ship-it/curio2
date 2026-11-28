@@ -41,6 +41,9 @@ public class TeachingSession
     public DateTime StartedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }
     public int? MisconceptionId { get; set; }
+    public int? HiddenMisconceptionId { get; set; }
+    public string Persona { get; set; } = TeachingOptions.DefaultPersona;
+    public string Language { get; set; } = TeachingOptions.DefaultLanguage;
     [ConcurrencyCheck] public int Version { get; set; }
     public Assessment? Report { get; set; }
     public List<ChatMessage> Messages { get; set; } = [];

@@ -4,6 +4,7 @@
 @if(S?.Report is not {} r){<h1>Report unavailable</h1><a href="/history">Return to history</a>}
 else{
 <header><small class="eyebrow">LEARNING REPORT · @(r.Sample?"UNGRADED":r.PracticePercent.HasValue?"LOCAL SHORT-ANSWER PRACTICE":"TEACHING ASSESSMENT")</small><h1>@S.Topic.Title</h1>
+@if(!r.Sample && !r.PracticePercent.HasValue){<p>@S.Persona · @TeachingOptions.Languages[S.Language]</p>}
 <p>@(r.Sample?"This session has no verified grade. Your transcript is saved.":r.PracticePercent.HasValue?r.Summary:"AI feedback is an estimate and can be incorrect. Check specific claims against your course materials.")</p></header>
 @if(r.PracticePercent.HasValue){
 <section class="panel"><small class="eyebrow">PRACTICE SCORE</small><div class="score">@r.Total<small>/100</small></div>
@@ -16,7 +17,7 @@ else if(!r.Sample){
 @foreach(var (label,score,max) in new[]{("Technical accuracy",r.Accuracy,30),("Conceptual understanding",r.Understanding,25),("Explanation clarity",r.Clarity,15),("Use of examples",r.Examples,15),("Misconception correction",r.Correction,15)}){
 <div class="rubric"><span>@label</span><progress value="@score" max="@max"></progress><strong>@score / @max</strong></div>
 }</div></section>
-<div class="feedback">@foreach(var (label,body) in new[]{("What Alex learned",r.Summary),("Strengths",r.Strengths),("Mistakes",r.Mistakes),("Concepts to revisit",r.Improve),("Corrected misconceptions",r.Corrected),("Next learning activity",r.Next)}){
+<div class="feedback" lang="@S.Language">@foreach(var (label,body) in new[]{("What Alex learned",r.Summary),("Strengths",r.Strengths),("Mistakes",r.Mistakes),("Concepts to revisit",r.Improve),("Corrected misconceptions",r.Corrected),("Next learning activity",r.Next)}){
 <section class="tile"><h3>@label</h3><p>@body</p></section>
 }</div>
 }

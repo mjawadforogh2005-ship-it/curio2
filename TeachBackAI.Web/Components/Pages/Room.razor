@@ -6,7 +6,8 @@ else if(S.CompletedAt.HasValue){<h1>Session completed</h1><a href="@($"/results/
 else{
 <header><small class="eyebrow">@(S.MisconceptionId.HasValue?"FIND MY MISTAKE":"TEACHING ROOM")</small><h1>@S.Topic.Title</h1><p>@S.Topic.Objectives</p></header>
 <div class="room-grid"><section class="conversation">
-<div class="chat-top"><span class="avatar" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span><div><strong>Alex</strong><small>Virtual CS student · @(Offline?"Local short-answer practice":"Gemini teaching session")</small></div><span class="count">@Turns / @Limit turns</span></div>
+<div class="chat-top"><span class="avatar" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span><div><strong>Alex</strong><small>Virtual CS student · @(Offline?"Local short-answer practice":$"Gemini teaching session · {S.Persona} · {TeachingOptions.Languages[S.Language]}")</small></div><span class="count">@Turns / @Limit turns</span></div>
+@if(Offline && S.Language != "en"){<p class="muted">Offline practice is available in English only.</p>}
 @foreach(var m in S.Messages.OrderBy(m=>m.Id)){
 <div class="bubble @(m.Speaker=="You"?"teacher":"")"><small>@m.Speaker · @m.Source</small><p>@m.Content</p></div>
 }

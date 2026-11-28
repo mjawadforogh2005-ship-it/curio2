@@ -177,8 +177,23 @@ namespace TeachBackAI.Web.Data.Migrations
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("HiddenMisconceptionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("en");
+
                     b.Property<int?>("MisconceptionId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Persona")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("Classmate");
 
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("TEXT");
@@ -194,6 +209,8 @@ namespace TeachBackAI.Web.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("HiddenMisconceptionId");
 
                     b.HasIndex("MisconceptionId");
 
@@ -314,6 +331,11 @@ namespace TeachBackAI.Web.Data.Migrations
 
             modelBuilder.Entity("TeachBackAI.Web.Data.TeachingSession", b =>
                 {
+                    b.HasOne("TeachBackAI.Web.Data.Misconception", null)
+                        .WithMany()
+                        .HasForeignKey("HiddenMisconceptionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TeachBackAI.Web.Data.Misconception", null)
                         .WithMany()
                         .HasForeignKey("MisconceptionId")

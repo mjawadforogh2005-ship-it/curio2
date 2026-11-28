@@ -30,16 +30,31 @@ public class Classroom(ClassroomDb db, Alex alex)
         await db.SaveChangesAsync();
     }
 
-    public async Task<TeachingSession> Start(Guid owner, int topicId, bool challenge, CancellationToken ct = default)
+    public async Task<TeachingSession> Start(Guid owner, int topicId, bool challenge, CancellationToken ct = default,
+        string? persona = null, string? language = null)
     {
         var topic = await db.Topics.Include(t => t.Misconceptions).SingleOrDefaultAsync(t => t.Id == topicId)
             ?? throw new InvalidOperationException("Choose a listed topic.");
-        var s = new TeachingSession { StudentId = owner, Topic = topic, TopicId = topic.Id };
+        var s = new TeachingSession
+        {
+            StudentId = owner, Topic = topic, TopicId = topic.Id,
+            Persona = challenge ? TeachingOptions.DefaultPersona : TeachingOptions.Persona(persona),
+            Language = TeachingOptions.Language(language)
+        };
         if (challenge) s.MisconceptionId = topic.Misconceptions.First().Id;
         ChatMessage? opening = null;
-        if (!alex.IsLocal) opening = await alex.Reply(s, await RecentQuestions(s, ct), ct);
+        if (!alex.IsLocal)
+        {
+            if (!challenge && topic.Misconceptions.Count > 0)
+                s.HiddenMisconceptionId = topic.Misconceptions[Random.Shared.Next(topic.Misconceptions.Count)].Id;
+            opening = await alex.Reply(s, await RecentQuestions(s, ct), ct);
+        }
         if (opening != null) s.Messages.Add(opening);
-        else await AskPractice(s, challenge);
+        else
+        {
+            s.HiddenMisconceptionId = null;
+            await AskPractice(s, challenge);
+        }
         db.Sessions.Add(s);
         await db.SaveChangesAsync();
         return s;
