@@ -70,7 +70,8 @@ app.MapPost("/classroom/{action}", async (string action, HttpContext c, Classroo
         if (!Guid.TryParse(form["session"], out var id) || !int.TryParse(form["version"], out var version)) return Results.BadRequest();
         var current = await classroom.Load(owner, id);
         if (current == null) return Results.NotFound();
-        await classroom.Update(current, version, action, form["explanation"].ToString(), c.RequestAborted);
+        try { await classroom.Update(current, version, action, form["explanation"].ToString(), c.RequestAborted); }
+        catch (AnswerLanguageException) { return Results.Redirect($"/room/{id}?retry=language#latest"); }
         return Results.Redirect(current.CompletedAt.HasValue ? $"/results/{id}" : $"/room/{id}#latest");
     }
     catch (DbUpdateConcurrencyException) { return Results.Conflict("Another tab updated this session. Reload the room."); }

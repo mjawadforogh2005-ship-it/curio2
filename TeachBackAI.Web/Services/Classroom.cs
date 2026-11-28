@@ -80,6 +80,8 @@ public class Classroom(ClassroomDb db, Alex alex)
     {
         if (s.CompletedAt.HasValue || s.Version != version) throw new InvalidOperationException("This session changed. Reload the teaching room.");
         var turns = s.Messages.Count(m => m.Speaker == "You");
+        if (action == "send" && s.Language == "kk" && input.Length <= 2000 && AnswerLanguage.HasEnglishWords(input))
+            throw new AnswerLanguageException();
         switch (action)
         {
             case "send" when Practice.Started(s):

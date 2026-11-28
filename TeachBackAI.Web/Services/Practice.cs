@@ -19,6 +19,17 @@ public record PracticeCard(string Question, string Answer, params string[] Alter
     private static string Normalize(string value) =>
         Regex.Replace(value.ToLowerInvariant().Trim().TrimEnd('.', '?', '!'), @"[\s-]+", " ");
 
+    private static readonly Dictionary<string, string> KazakhNumbers = new()
+    {
+        ["нөл"] = "0", ["бір"] = "1", ["екі"] = "2", ["үш"] = "3", ["төрт"] = "4",
+        ["бес"] = "5", ["алты"] = "6", ["жеті"] = "7", ["сегіз"] = "8", ["тоғыз"] = "9",
+        ["он"] = "10", ["он үш"] = "13", ["он сегіз"] = "18", ["он тоғыз"] = "19",
+        ["жиырма бір"] = "21", ["жиырма жеті"] = "27", ["минус төрт"] = "-4"
+    };
+
+    public bool Accepts(string value, string language) =>
+        Accepts(language == "kk" ? KazakhNumbers.GetValueOrDefault(Normalize(value), value) : value);
+
     public bool Accepts(string value) =>
         Alternatives.Append(DisplayAnswer("ru")).Append(DisplayAnswer("kk")).Prepend(Answer).Any(a => Normalize(a) == Normalize(value));
 }
@@ -371,7 +382,7 @@ public static class Practice
 
     public static Assessment Grade(TeachingSession s)
     {
-        var correct = Review(s).Count(row => row.Response != null && row.Card.Accepts(row.Response));
+        var correct = Review(s).Count(row => row.Response != null && row.Card.Accepts(row.Response, s.Language));
         return new Assessment
         {
             PracticePercent = 100 * correct / Length,

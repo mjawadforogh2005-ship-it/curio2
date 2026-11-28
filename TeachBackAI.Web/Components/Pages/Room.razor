@@ -11,6 +11,9 @@ else{
 <div class="bubble @(m.Speaker=="You"?"teacher":"")"><small>@m.Speaker · @m.Source</small><p>@Practice.DisplayMessage(S, m)</p></div>
 }
 <div id="latest"></div>
+@if(Retry == "language" && S.Language == "kk"){
+<p role="alert" lang="kk">Жауабыңызды қазақша жазыңыз. Қайта жауап беруге болады. Бұл әрекет есептелмеді.</p>
+}
 @if(Turns<Limit){
 <form class="composer" method="post" action="/classroom/send"><SessionFields Session="S" /><label for="explanation">@(Offline?"Your short answer":"Your explanation")</label><textarea id="explanation" name="explanation" required maxlength="2000" rows="3" placeholder="@(Offline?"Enter the requested term, number or choice":"Explain it to Alex in your own words…")"></textarea><button>@(Offline?"Submit answer":"Send explanation") ↑</button></form>
 }
@@ -22,6 +25,7 @@ else{
 else{<h2>Teach it back</h2><ol><li>Explain the concept in your own words.</li><li>Walk Alex through one example.</li><li>Correct a misconception and review your report.</li></ol>}<hr /><strong>Lesson progress</strong><progress aria-label="Lesson turns used" value="@Turns" max="@Limit"></progress><small>@Turns of @Limit turns used</small></aside></div>
 }
 @code{
+    [SupplyParameterFromQuery(Name="retry")] public string? Retry {get;set;}
     [Parameter] public Guid Id {get;set;}
     private TeachingSession? S;
     private bool Offline=>Practice.Started(S!);

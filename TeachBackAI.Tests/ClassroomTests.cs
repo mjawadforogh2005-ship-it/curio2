@@ -205,6 +205,45 @@ public class ClassroomTests
         }
     }
 
+    [Fact]
+    public void KazakhNumberWordsEarnPracticeCredit() =>
+        Assert.True(new PracticeCard("?", "2").Accepts("Екі", "kk"));
+
+    [Theory]
+    [InlineData("two", true)]
+    [InlineData("The router forwards the IP packet.", true)]
+    [InlineData("екі", false)]
+    [InlineData("IP пакетті жеткізу үшін қолданылады.", false)]
+    [InlineData("192.0.2.65", false)]
+    [InlineData("break", false)]
+    public void KazakhAnswersDistinguishEnglishFromTechnicalNotation(string answer, bool english) =>
+        Assert.Equal(english, AnswerLanguage.HasEnglishWords(answer));
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task EnglishRetryDoesNotAdvanceKazakhSession(bool offline)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new ClassroomDb(new DbContextOptionsBuilder<ClassroomDb>().UseSqlite(connection).Options);
+        await db.Database.MigrateAsync();
+        var stub = new ModelStub();
+        var classroom = new Classroom(db, new Alex(offline ? new LocalGeneration() : stub));
+        var owner = Guid.NewGuid();
+        await classroom.CreateStudent(owner);
+        var session = await classroom.Start(owner, 1, false, language: "kk");
+        int calls = stub.Instructions.Count;
+        await Assert.ThrowsAsync<AnswerLanguageException>(() => classroom.Update(session, 0, "send", "The MAC address changes.", default));
+        Assert.Equal(calls, stub.Instructions.Count);
+        db.ChangeTracker.Clear();
+        session = (await classroom.Load(owner, session.Id))!;
+        Assert.Single(session.Messages);
+        Assert.Equal(0, session.Version);
+        await classroom.Update(session, 0, "send", "MAC мекенжайы өзгереді.", default);
+        Assert.Equal(1, session.Version);
+    }
+
     [Theory]
     [InlineData("accuracy", 31)]
     [InlineData("understanding", 26)]
